@@ -6,13 +6,15 @@ namespace RayTracer;
 class Program
 {
     static Color ray_color(Ray r)
-    {
-        return new Color(0,0,0);
+    { 
+        Vec3 unitDirection = Vec3.UnitVector(r.Direction);
+        double a = 0.5*(unitDirection.Y + 1.0);
+        return (1.0 - a) * new Color(1.0, 1.0, 1.0) + a * new Color(0.5, 0.7, 1.0);
     }
     
     static void Main(string[] args)
     {
-        double aspectRatio = 16/9;
+        double aspectRatio = 16.0 / 9.0;
         
         int imageWidth = 800;
         int imageHeight = (int)(imageWidth / aspectRatio);
@@ -26,14 +28,19 @@ class Program
         double viewportWidth = viewportHeight * ((double)(imageWidth) / imageHeight);
         Point3 cameraCenter = new Point3(0, 0, 0);
         
-        var viewportU = new Vec3(viewportWidth, 0, 0);
-        var viewportV = new Vec3(0, -viewportHeight, 0);
+        Vec3 viewportU = new Vec3(viewportWidth, 0, 0);
+        Vec3 viewportV = new Vec3(0, -viewportHeight, 0);
 
-        var viewportDeltaU = viewportU / imageWidth;
-        var viewportDeltaV = viewportV / imageHeight;
+        Vec3 viewportDeltaU = viewportU / imageWidth;
+        Vec3 viewportDeltaV = viewportV / imageHeight;
+        
+        
+        Vec3 upperLeftCorner = cameraCenter - viewportU / 2 - viewportV / 2 - new Vec3(0, 0, focalLength);
 
-        var ray = new Ray(new Point3(0, 2, 0), new Vec3(1, -1, -2));
-        Console.WriteLine(ray.At(2));
+        Vec3 firstPixelCenter = upperLeftCorner + 0.5 * (viewportDeltaU + viewportDeltaV);
+        
+        
+        // rendering
         
         using var output = new StreamWriter("image.ppm");
         output.Write($"P3\n{imageWidth} {imageHeight}\n255\n");
@@ -43,8 +50,13 @@ class Program
             Console.Error.Write($"\rScanlines remaining: {imageHeight - y} ");
             for (int x = 0; x < imageWidth; x++)
             {
-                var pixel = new Color((double)x / (imageWidth - 1), (double)y / (imageHeight - 1), 255.0 / 255.0);
-                ColorWriter.WriteColor(output, pixel);
+                Vec3 pixelCenter = firstPixelCenter + (x * viewportDeltaU + y * viewportDeltaV);
+                Vec3 rayDirection = pixelCenter - cameraCenter;
+                
+                Ray r = new Ray(cameraCenter, rayDirection);
+                Color pixelColor = ray_color(r);
+                
+                ColorWriter.WriteColor(output, pixelColor);
             }
         }
     }
