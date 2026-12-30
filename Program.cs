@@ -5,22 +5,30 @@ namespace RayTracer;
 
 class Program
 {
-    static bool hitSphere(Point3 center, double radius, Ray r)
+    static double HitSphere(Point3 center, double radius, Ray r)
     {
         Vec3 oc = r.Origin - center;
         double a = Vec3.Dot(r.Direction, r.Direction);
         double b = 2.0 * Vec3.Dot(oc, r.Direction);
         double c = Vec3.Dot(oc, oc) - radius * radius;
         double discriminant = b * b - 4 * a * c;
-        return (discriminant > 0);
+        
+        if(discriminant > 0)
+        {
+            return (-b - Math.Sqrt(discriminant)) / (2.0 * a);
+        }
+        
+        return -1;
     }
  
     
-    static Color rayColor(Ray r)
+    static Color RayColor(Ray r)
     { 
-        if (hitSphere(new Point3(0, 0, -5), 1.5, r))
+        double t = HitSphere(new Point3(0, 0, -1), 0.5, r);
+        if (t > 0)
         {
-            return new Color(1.0, 0.0, 0.0);
+            Vec3 n = Vec3.UnitVector(r.At(t) - new Vec3(0, 0, -1));
+            return 0.5 * new Color(n.X + 1, n.Y + 1, n.Z + 1);
         }
         
         Vec3 unitDirection = Vec3.UnitVector(r.Direction);
@@ -28,7 +36,7 @@ class Program
         return (1.0 - a) * new Color(1.0, 1.0, 1.0) + a * new Color(0.5, 0.7, 1.0);
     }
     
-    static void Main(string[] args)
+    static void Main()
     {
         double aspectRatio = 16.0 / 9.0;
         
@@ -63,14 +71,14 @@ class Program
 
         for (int y = 0; y < imageHeight; y++)
         {
-            Console.Error.Write($"\rScanlines remaining: {imageHeight - y} ");
+            Console.Error.Write($"\r Scanline's remaining: {imageHeight - y} ");
             for (int x = 0; x < imageWidth; x++)
             {
                 Vec3 pixelCenter = firstPixelCenter + (x * viewportDeltaU + y * viewportDeltaV);
                 Vec3 rayDirection = pixelCenter - cameraCenter;
                 
                 Ray r = new Ray(cameraCenter, rayDirection);
-                Color pixelColor = rayColor(r);
+                Color pixelColor = RayColor(r);
                 
                 ColorWriter.WriteColor(output, pixelColor);
             }
