@@ -5,8 +5,24 @@ namespace RayTracer;
 
 class Program
 {
-    static Color ray_color(Ray r)
+    static bool hitSphere(Point3 center, double radius, Ray r)
+    {
+        Vec3 oc = r.Origin - center;
+        double a = Vec3.Dot(r.Direction, r.Direction);
+        double b = 2.0 * Vec3.Dot(oc, r.Direction);
+        double c = Vec3.Dot(oc, oc) - radius * radius;
+        double discriminant = b * b - 4 * a * c;
+        return (discriminant > 0);
+    }
+ 
+    
+    static Color rayColor(Ray r)
     { 
+        if (hitSphere(new Point3(0, 0, -5), 1.5, r))
+        {
+            return new Color(1.0, 0.0, 0.0);
+        }
+        
         Vec3 unitDirection = Vec3.UnitVector(r.Direction);
         double a = 0.5*(unitDirection.Y + 1.0);
         return (1.0 - a) * new Color(1.0, 1.0, 1.0) + a * new Color(0.5, 0.7, 1.0);
@@ -54,7 +70,7 @@ class Program
                 Vec3 rayDirection = pixelCenter - cameraCenter;
                 
                 Ray r = new Ray(cameraCenter, rayDirection);
-                Color pixelColor = ray_color(r);
+                Color pixelColor = rayColor(r);
                 
                 ColorWriter.WriteColor(output, pixelColor);
             }
