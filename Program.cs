@@ -26,7 +26,8 @@ class Program
         // render
         
         cam.aspectRatio = 16.0 / 9.0;
-        cam.imageWidth = 1920;
+        cam.imageWidth = 800;
+        cam.samplesPerPixel = 10;
         
         cam.Render(TestWorld.world());
         

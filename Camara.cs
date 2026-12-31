@@ -5,7 +5,7 @@ public class Camera
     public double aspectRatio { get; set; } = 16.0 / 9.0;
     public int imageWidth { get; set; } = 800;
     
-    public int samplesPerPixel { get; set; } = 100;
+    public int samplesPerPixel { get; set; } = 10;
 
     private Random random = new Random();
     private double RandomDouble() => random.NextDouble();
@@ -24,8 +24,6 @@ public class Camera
         
         imageHeight = Math.Max(1, (int)(imageWidth / aspectRatio));
         cameraCenter = new Point3(0, 0, 0);
-
-        samplesPerPixel = 10;
 
         double focalLength = 1.0;
         double viewportHeight = 2.0;
