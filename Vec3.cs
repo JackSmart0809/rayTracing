@@ -23,4 +23,32 @@ public readonly record struct Vec3(double X, double Y, double Z)
     public static Vec3 UnitVector(Vec3 v) => v / v.Length;
 
     public override string ToString() => $"{X} {Y} {Z}";
+    
+    public static Vec3 RandomVector() =>
+        new(Random.Shared.NextDouble(), Random.Shared.NextDouble(), Random.Shared.NextDouble());
+
+    public static Vec3 RandomVector(double min, double max) =>
+        new(RandomRange(min, max), RandomRange(min, max), RandomRange(min, max));
+
+    private static double RandomRange(double min, double max) =>
+        min + (max - min) * Random.Shared.NextDouble();
+    
+    public static Vec3 RandomUnitVector()
+    {
+        while (true)
+        {
+            Vec3 p = RandomVector(-1, 1);
+            if (p.LengthSquared >= 1) continue;
+            return p;
+        }
+    }
+    
+    public static Vec3 randomOnHemisphere(Vec3 normal)
+    {
+        Vec3 onUnitSphere = RandomUnitVector();
+        if (Dot(onUnitSphere, normal) > 0.0)
+            return onUnitSphere;
+        else
+            return -onUnitSphere;
+    }
 }

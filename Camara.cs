@@ -6,6 +6,7 @@ public class Camera
     public int imageWidth { get; set; } = 800;
     
     public int samplesPerPixel { get; set; } = 10;
+    public int maxDepth { get; set; } = 50;
 
     private Random random = new Random();
     private double RandomDouble() => random.NextDouble();
@@ -52,11 +53,17 @@ public class Camera
         return new Ray(cameraCenter, pixelSample - cameraCenter);
     }
     
-    Color GetRayColor(Ray r, IHittable world)
+    Color GetRayColor(Ray r, int depth, IHittable world)
     {
-        if(world.Hit(r, new Interval(0, double.PositiveInfinity), out HitRecord rec))
+        if (depth <= 0)
         {
-            return 0.5 * (rec.Normal + new Color(1, 1, 1));
+            return new Color(0, 0, 0);
+        }
+        
+        if(world.Hit(r, new Interval(0.001, double.PositiveInfinity), out HitRecord rec))
+        {
+            Vec3 direction = rec.Normal + Vec3.RandomUnitVector();
+            return 0.5 * GetRayColor(new Ray(rec.P, direction), depth - 1, world);
         }
         
         Vec3 unitDirection = Vec3.UnitVector(r.Direction);
@@ -84,7 +91,7 @@ public class Camera
 
                 for (int s = 0; s < samplesPerPixel; s++)
                 {
-                    pixelColor += GetRayColor(GetRay(x, y), world);
+                    pixelColor += GetRayColor(GetRay(x, y),maxDepth , world);
                 }
 
                 ColorWriter.WriteColor(output, pixelSampleScale * pixelColor);
