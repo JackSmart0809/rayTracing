@@ -11,5 +11,5 @@ public readonly record struct HitRecord(Point3 P, Vec3 Normal, double T, bool Fr
 }
 public interface IHittable
 {
-    bool Hit(Ray r, double tMin, double tMax, out HitRecord rec);
+    bool Hit(Ray r, Interval rayT, out HitRecord rec);
 }

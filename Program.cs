@@ -7,7 +7,7 @@ class Program
 {
     static Color RayColor(Ray r, IHittable world)
     {
-        if(world.Hit(r, 0, double.MaxValue, out HitRecord rec))
+        if (world.Hit(r, new Interval(0, double.PositiveInfinity), out HitRecord rec))
         {
             return 0.5 * (rec.Normal + new Color(1, 1, 1));
         }
@@ -21,7 +21,7 @@ class Program
     {
         double aspectRatio = 16.0 / 9.0;
         
-        int imageWidth = 1920;
+        int imageWidth = 800;
         int imageHeight = (int)(imageWidth / aspectRatio);
         imageHeight = (imageHeight < 1) ? 1 : imageHeight;
         

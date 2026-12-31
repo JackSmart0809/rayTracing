@@ -11,7 +11,7 @@ public class Sphere : IHittable
         Radius = radius;
     }
 
-    public bool Hit(Ray r, double tMin, double tMax, out HitRecord rec)
+    public bool Hit(Ray r, Interval rayT, out HitRecord rec)
     {
         Vec3 oc = Center - r.Origin;
         double a = r.Direction.LengthSquared;
@@ -32,10 +32,10 @@ public class Sphere : IHittable
         // Find the nearest root that lies in the acceptable range.
         
         double root = (h - sqrtDiscriminant) / a;
-        if (root < tMin || root >= tMax)
+        if (!rayT.Surrounds(root))
         {
             root = (h + sqrtDiscriminant) / a;
-            if (root < tMin || root >= tMax)
+            if (!rayT.Surrounds(root))
             {
                 rec = default;
                 return false;

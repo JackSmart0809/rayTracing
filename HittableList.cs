@@ -6,22 +6,22 @@ public class HittableList : IHittable
     
     public void Add(IHittable obj) => objects.Add(obj);
     
-    public bool Hit(Ray r, double tMin, double tMax, out HitRecord rec)
+    public bool Hit(Ray r, Interval rayT, out HitRecord rec)
     {
         rec = default;
         bool hitAnything = false;
-        double closestSoFar = tMax;
+        double closestSoFar = rayT.Max;
 
         foreach (var obj in objects)
         {
-            if (obj.Hit(r, tMin, closestSoFar, out var tempRec))
+            if (obj.Hit(r, new Interval(rayT.Min, closestSoFar), out var tempRec))
             {
                 hitAnything = true;
                 closestSoFar = tempRec.T;
                 rec = tempRec;
             }
         }
-        
+
         return hitAnything;
     }
 }
