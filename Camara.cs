@@ -4,17 +4,28 @@ public class Camera
 {
     public double aspectRatio { get; set; } = 16.0 / 9.0;
     public int imageWidth { get; set; } = 800;
+    
+    public int samplesPerPixel { get; set; } = 100;
 
+    private Random random = new Random();
+    private double RandomDouble() => random.NextDouble();
+    
+    private double pixelSampleScale;
     private int imageHeight;
     private Point3 cameraCenter;
     private Point3 firstPixelCenter;
     private Vec3 viewportDeltaU;
     private Vec3 viewportDeltaV;
-
+    
+    
     private void Init()
     {
+        pixelSampleScale = 1.0 / samplesPerPixel;
+        
         imageHeight = Math.Max(1, (int)(imageWidth / aspectRatio));
         cameraCenter = new Point3(0, 0, 0);
+
+        samplesPerPixel = 10;
 
         double focalLength = 1.0;
         double viewportHeight = 2.0;
@@ -30,7 +41,18 @@ public class Camera
         firstPixelCenter = upperLeftCorner + 0.5 * (viewportDeltaU + viewportDeltaV);
     }
     
-    
+    private Vec3 SampleSquare() =>
+        new Vec3(RandomDouble() - 0.5, RandomDouble() - 0.5, 0);
+
+    private Ray GetRay(int x, int y)
+    {
+        Vec3 offset = SampleSquare();
+        Point3 pixelSample = firstPixelCenter
+                             + (x + offset.X) * viewportDeltaU
+                             + (y + offset.Y) * viewportDeltaV;
+
+        return new Ray(cameraCenter, pixelSample - cameraCenter);
+    }
     
     Color GetRayColor(Ray r, IHittable world)
     {
@@ -60,13 +82,14 @@ public class Camera
             Console.Error.Write($"\r Scanline's remaining: {imageHeight - y} ");
             for (int x = 0; x < imageWidth; x++)
             {
-                Vec3 pixelCenter = firstPixelCenter + (x * viewportDeltaU + y * viewportDeltaV);
-                Vec3 rayDirection = pixelCenter - cameraCenter;
-                
-                Ray r = new Ray(cameraCenter, rayDirection);
-                Color pixelColor = GetRayColor(r, world);
-                
-                ColorWriter.WriteColor(output, pixelColor);
+                Color pixelColor = new Color(0, 0, 0);
+
+                for (int s = 0; s < samplesPerPixel; s++)
+                {
+                    pixelColor += GetRayColor(GetRay(x, y), world);
+                }
+
+                ColorWriter.WriteColor(output, pixelSampleScale * pixelColor);
             }
         }
     }

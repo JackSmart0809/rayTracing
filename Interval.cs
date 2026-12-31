@@ -9,4 +9,11 @@ public readonly record struct Interval(double Min, double Max)
 
     public bool Contains(double x) => Min <= x && x <= Max;
     public bool Surrounds(double x) => Min < x && x < Max;
+
+    public double Clamp(double x)
+    {
+        if (x < Min) return Min;
+        if (x > Max) return Max;
+        return x;
+    }
 }
