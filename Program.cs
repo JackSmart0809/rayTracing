@@ -19,31 +19,6 @@ class Program
     
     static void Main()
     {
-        double aspectRatio = 16.0 / 9.0;
-        
-        int imageWidth = 800;
-        int imageHeight = (int)(imageWidth / aspectRatio);
-        imageHeight = (imageHeight < 1) ? 1 : imageHeight;
-        
-        
-        // camera 
-        
-        double focalLength = 1.0;
-        int viewportHeight = 2;
-        double viewportWidth = viewportHeight * ((double)(imageWidth) / imageHeight);
-        Point3 cameraCenter = new Point3(0, 0, 0);
-        
-        Vec3 viewportU = new Vec3(viewportWidth, 0, 0);
-        Vec3 viewportV = new Vec3(0, -viewportHeight, 0);
-
-        Vec3 viewportDeltaU = viewportU / imageWidth;
-        Vec3 viewportDeltaV = viewportV / imageHeight;
-        
-        
-        Vec3 upperLeftCorner = cameraCenter - viewportU / 2 - viewportV / 2 - new Vec3(0, 0, focalLength);
-
-        Vec3 firstPixelCenter = upperLeftCorner + 0.5 * (viewportDeltaU + viewportDeltaV);
-        
         
         // world 
         
@@ -51,26 +26,19 @@ class Program
         
         
         world.Add(new Sphere(new Point3(0, 0, -1), 0.5));
+        world.Add(new Sphere(new Point3(1, 0, -1), 0.2));
         world.Add(new Sphere(new Point3(0, -100.5, -1), 100));
         
-        // rendering
+        // camera
         
-        using var output = new StreamWriter("image.ppm");
-        output.Write($"P3\n{imageWidth} {imageHeight}\n255\n");
-
-        for (int y = 0; y < imageHeight; y++)
-        {
-            Console.Error.Write($"\r Scanline's remaining: {imageHeight - y} ");
-            for (int x = 0; x < imageWidth; x++)
-            {
-                Vec3 pixelCenter = firstPixelCenter + (x * viewportDeltaU + y * viewportDeltaV);
-                Vec3 rayDirection = pixelCenter - cameraCenter;
-                
-                Ray r = new Ray(cameraCenter, rayDirection);
-                Color pixelColor = RayColor(r, world);
-                
-                ColorWriter.WriteColor(output, pixelColor);
-            }
-        }
+        Camera cam = new Camera();
+        
+        // render
+        
+        cam.aspectRatio = 16.0 / 9.0;
+        cam.imageWidth = 400;
+        
+        cam.Render(world);
+        
     }
 }
