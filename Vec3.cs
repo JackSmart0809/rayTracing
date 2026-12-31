@@ -38,9 +38,21 @@ public readonly record struct Vec3(double X, double Y, double Z)
         while (true)
         {
             Vec3 p = RandomVector(-1, 1);
-            if (p.LengthSquared >= 1) continue;
-            return p;
+            double lengthSquared = p.LengthSquared;
+
+            if (lengthSquared > 1e-160 && lengthSquared <= 1)
+            {
+                return p / Math.Sqrt(lengthSquared);
+            }
         }
+    }
+
+    public static Vec3 Reflect(Vec3 v, Vec3 n) => v - 2 * Dot(v, n) * n;
+    
+    public bool NearZero()
+    {
+        const double s = 1e-8;
+        return (Math.Abs(X) < s) && (Math.Abs(Y) < s) && (Math.Abs(Z) < s);
     }
     
     public static Vec3 randomOnHemisphere(Vec3 normal)

@@ -60,10 +60,14 @@ public class Camera
             return new Color(0, 0, 0);
         }
         
-        if(world.Hit(r, new Interval(0.001, double.PositiveInfinity), out HitRecord rec))
+        if (world.Hit(r, new Interval(0.001, double.PositiveInfinity), out HitRecord rec))
         {
-            Vec3 direction = rec.Normal + Vec3.RandomUnitVector();
-            return 0.5 * GetRayColor(new Ray(rec.P, direction), depth - 1, world);
+            if (rec.Material.Scatter(r, rec, out Color attenuation, out Ray scattered))
+            {
+                return attenuation * GetRayColor(scattered, depth - 1, world);
+            }
+
+            return new Color(0, 0, 0);
         }
         
         Vec3 unitDirection = Vec3.UnitVector(r.Direction);

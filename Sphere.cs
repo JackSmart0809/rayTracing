@@ -4,11 +4,13 @@ public class Sphere : IHittable
 {
     public Point3 Center { get; }
     public double Radius { get; }
+    public IMaterial Material { get; }
 
-    public Sphere(Point3 center, double radius)
+    public Sphere(Point3 center, double radius, IMaterial mat)
     {
         Center = center;
         Radius = radius;
+        Material = mat;
     }
 
     public bool Hit(Ray r, Interval rayT, out HitRecord rec)
@@ -43,7 +45,7 @@ public class Sphere : IHittable
         }
         
         Vec3 outwardNormal = (r.At(root) - Center) / Radius;  
-        rec = HitRecord.Create(r, root, outwardNormal);
+        rec = HitRecord.Create(r, root, outwardNormal, Material);
         
         return true;
             

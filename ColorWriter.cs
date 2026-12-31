@@ -21,9 +21,9 @@ public static class ColorWriter
         double g = LinearToGamma(color.Y);
         double b = LinearToGamma(color.Z);
         
-        int rC = (int)(256 * Intensity.Clamp(color.X));
-        int gC = (int)(256 * Intensity.Clamp(color.Y));
-        int bC = (int)(256 * Intensity.Clamp(color.Z));
+        int rC = (int)(256 * Intensity.Clamp(r));
+        int gC = (int)(256 * Intensity.Clamp(g));
+        int bC = (int)(256 * Intensity.Clamp(b));
            
       
 
