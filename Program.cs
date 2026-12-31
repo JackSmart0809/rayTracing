@@ -17,18 +17,8 @@ class Program
         return (1.0 - a) * new Color(1.0, 1.0, 1.0) + a * new Color(0.5, 0.7, 1.0);
     }
     
-    static void Main()
+    static void Main(string[] args)
     {
-        
-        // world 
-        
-        HittableList world = new HittableList();
-        
-        
-        world.Add(new Sphere(new Point3(0, 0, -1), 0.5));
-        world.Add(new Sphere(new Point3(1, 0, -1), 0.2));
-        world.Add(new Sphere(new Point3(0, -100.5, -1), 100));
-        
         // camera
         
         Camera cam = new Camera();
@@ -38,7 +28,7 @@ class Program
         cam.aspectRatio = 16.0 / 9.0;
         cam.imageWidth = 400;
         
-        cam.Render(world);
+        cam.Render(TestWorld.world());
         
     }
 }
