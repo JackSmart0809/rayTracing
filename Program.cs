@@ -5,30 +5,11 @@ namespace RayTracer;
 
 class Program
 {
-    static double HitSphere(Point3 center, double radius, Ray r)
+    static Color RayColor(Ray r, IHittable world)
     {
-        Vec3 oc = r.Origin - center;
-        double a = Vec3.Dot(r.Direction, r.Direction);
-        double b = 2.0 * Vec3.Dot(oc, r.Direction);
-        double c = Vec3.Dot(oc, oc) - radius * radius;
-        double discriminant = b * b - 4 * a * c;
-        
-        if(discriminant > 0)
+        if(world.Hit(r, 0, double.MaxValue, out HitRecord rec))
         {
-            return (-b - Math.Sqrt(discriminant)) / (2.0 * a);
-        }
-        
-        return -1;
-    }
- 
-    
-    static Color RayColor(Ray r)
-    { 
-        double t = HitSphere(new Point3(0, 0, -1), 0.5, r);
-        if (t > 0)
-        {
-            Vec3 n = Vec3.UnitVector(r.At(t) - new Vec3(0, 0, -1));
-            return 0.5 * new Color(n.X + 1, n.Y + 1, n.Z + 1);
+            return 0.5 * (rec.Normal + new Color(1, 1, 1));
         }
         
         Vec3 unitDirection = Vec3.UnitVector(r.Direction);
@@ -40,7 +21,7 @@ class Program
     {
         double aspectRatio = 16.0 / 9.0;
         
-        int imageWidth = 800;
+        int imageWidth = 1920;
         int imageHeight = (int)(imageWidth / aspectRatio);
         imageHeight = (imageHeight < 1) ? 1 : imageHeight;
         
@@ -64,6 +45,14 @@ class Program
         Vec3 firstPixelCenter = upperLeftCorner + 0.5 * (viewportDeltaU + viewportDeltaV);
         
         
+        // world 
+        
+        HittableList world = new HittableList();
+        
+        
+        world.Add(new Sphere(new Point3(0, 0, -1), 0.5));
+        world.Add(new Sphere(new Point3(0, -100.5, -1), 100));
+        
         // rendering
         
         using var output = new StreamWriter("image.ppm");
@@ -78,7 +67,7 @@ class Program
                 Vec3 rayDirection = pixelCenter - cameraCenter;
                 
                 Ray r = new Ray(cameraCenter, rayDirection);
-                Color pixelColor = RayColor(r);
+                Color pixelColor = RayColor(r, world);
                 
                 ColorWriter.WriteColor(output, pixelColor);
             }
