@@ -16,7 +16,7 @@ class Program
         cam.aspectRatio = 16.0 / 9.0;
         cam.imageWidth = 800;
         cam.samplesPerPixel = 100;
-        cam.maxDepth = 200;
+        cam.maxDepth = 50;
         
         cam.Render(ThreeSpheres.world());
         
