@@ -11,13 +11,12 @@ public class Camera
     public Vec3 LookFrom { get; set; } = new Vec3(0, 0, 0);
     public Vec3 LookAt { get; set; } = new Vec3(0, 0, -1);
     public Vec3 Up { get; set; } = new Vec3(0, 1, 0);
-    public double defocusAngle { get; set; } = 0.0; 
-    public double focusDistance { get; set; } = 0.0;
+    public double defocusAngle { get; set; } = 10.0; 
+    public double focusDistance { get; set; } = 10.0;
     
     
 
-    private Random random = new Random();
-    private double RandomDouble() => random.NextDouble();
+    private double RandomDouble() => Random.Shared.NextDouble();
     
     private double pixelSampleScale;
     private int imageHeight;
@@ -113,23 +112,37 @@ public class Camera
     {
         Init();
 
-        using var output = new StreamWriter("image.ppm");
-        output.Write($"P3\n{imageWidth} {imageHeight}\n255\n");
+    
 
-        for (int y = 0; y < imageHeight; y++)
+        var pixels = new Color[imageWidth * imageHeight];
+        int remaining = imageHeight;
+
+        Parallel.For(0, imageHeight, y =>
         {
-            Console.Error.Write($"\r Scanline's remaining: {imageHeight - y} ");
             for (int x = 0; x < imageWidth; x++)
             {
                 Color pixelColor = new Color(0, 0, 0);
 
                 for (int s = 0; s < samplesPerPixel; s++)
                 {
-                    pixelColor += GetRayColor(GetRay(x, y),maxDepth , world);
+                    pixelColor += GetRayColor(GetRay(x, y), maxDepth, world);
                 }
 
-                ColorWriter.WriteColor(output, pixelSampleScale * pixelColor);
+                pixels[y * imageWidth + x] = pixelSampleScale * pixelColor;
             }
+
+            int left = Interlocked.Decrement(ref remaining);
+            Console.Error.Write($"\rScanline's remaining: {left}   ");
+        });
+        
+        using var output = new StreamWriter("image.ppm");
+        output.Write($"P3\n{imageWidth} {imageHeight}\n255\n");
+
+        foreach (Color pixel in pixels)
+        {
+            ColorWriter.WriteColor(output, pixel);
         }
+        
+       
     }
 }

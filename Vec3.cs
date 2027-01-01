@@ -30,7 +30,7 @@ public readonly record struct Vec3(double X, double Y, double Z)
     public static Vec3 RandomVector(double min, double max) =>
         new(RandomRange(min, max), RandomRange(min, max), RandomRange(min, max));
 
-    private static double RandomRange(double min, double max) =>
+    public static double RandomRange(double min, double max) =>
         min + (max - min) * Random.Shared.NextDouble();
     
     public static Vec3 RandomUnitVector()

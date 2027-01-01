@@ -14,6 +14,10 @@ public static class ColorWriter
         return 0;
     }
 
+    public static Color RandomColor(double min, double max) =>
+        new(Vec3.RandomRange(min, max), Vec3.RandomRange(min, max), Vec3.RandomRange(min, max));
+    
+    
     public static void WriteColor(TextWriter output, Vec3 color)
     {
         
