@@ -7,7 +7,7 @@ public static class ThreeSpheres
         var ground = new Lambertian(new Color(0.8, 0.8, 0.0));
         var center = new Lambertian(new Color(0.1, 0.2, 0.5));
         var left = new Dielectric(1.5);
-        var bubble = new Dielectric(1.0 / 1.33);
+        var bubble = new Dielectric(1.0 / 1.5);
         var right  = new Metal(new Color(0.8, 0.6, 0.2),0.9);
         
         var world = new HittableList();

@@ -7,6 +7,14 @@ public class Camera
     
     public int samplesPerPixel { get; set; } = 10;
     public int maxDepth { get; set; } = 50;
+    public double vFov { get; set; } = 90.0;
+    public Vec3 LookFrom { get; set; } = new Vec3(0, 0, 0);
+    public Vec3 LookAt { get; set; } = new Vec3(0, 0, -1);
+    public Vec3 Up { get; set; } = new Vec3(0, 1, 0);
+    public double defocusAngle { get; set; } = 0.0; 
+    public double focusDistance { get; set; } = 0.0;
+    
+    
 
     private Random random = new Random();
     private double RandomDouble() => random.NextDouble();
@@ -17,27 +25,43 @@ public class Camera
     private Point3 firstPixelCenter;
     private Vec3 viewportDeltaU;
     private Vec3 viewportDeltaV;
+    private Vec3 u,v,w;
+    private Vec3 defocusDiskU;
+    private Vec3 defocusDiskV;
     
     
     private void Init()
     {
         pixelSampleScale = 1.0 / samplesPerPixel;
         
+        Vec3 Center = LookFrom;
         imageHeight = Math.Max(1, (int)(imageWidth / aspectRatio));
-        cameraCenter = new Point3(0, 0, 0);
+        cameraCenter = LookFrom;
 
-        double focalLength = 1.0;
-        double viewportHeight = 2.0;
+        
+        double theta = Math.PI * vFov / 180.0;
+        double h = Math.Tan(theta / 2);
+       
+        double viewportHeight = 2.0 * h * focusDistance;
         double viewportWidth = viewportHeight * ((double)imageWidth / imageHeight);
 
-        Vec3 viewportU = new Vec3(viewportWidth, 0, 0);
-        Vec3 viewportV = new Vec3(0, -viewportHeight, 0);
+        
+        w = Vec3.UnitVector(LookFrom - LookAt);
+        u = Vec3.UnitVector(Vec3.Cross(Up, w));
+        v = Vec3.Cross(w, u);
+        
+        Vec3 viewportU = viewportWidth * u;
+        Vec3 viewportV = -viewportHeight * v;
 
         viewportDeltaU = viewportU / imageWidth;
         viewportDeltaV = viewportV / imageHeight;
 
-        Point3 upperLeftCorner = cameraCenter - viewportU / 2 - viewportV / 2 - new Vec3(0, 0, focalLength);
+        Point3 upperLeftCorner = cameraCenter - focusDistance * w - 0.5 * viewportU - 0.5 * viewportV;
         firstPixelCenter = upperLeftCorner + 0.5 * (viewportDeltaU + viewportDeltaV);
+        
+        double defocusRadius = focusDistance * Math.Tan(defocusAngle * Math.PI / 180.0 / 2.0);
+        defocusDiskU = defocusRadius * u;
+        defocusDiskV = defocusRadius * v;
     }
     
     private Vec3 SampleSquare() =>
@@ -49,8 +73,14 @@ public class Camera
         Point3 pixelSample = firstPixelCenter
                              + (x + offset.X) * viewportDeltaU
                              + (y + offset.Y) * viewportDeltaV;
-
-        return new Ray(cameraCenter, pixelSample - cameraCenter);
+        Point3 origin = defocusAngle <= 0 ? cameraCenter : DefocusDiskSample();
+        return new Ray(origin, pixelSample - origin);
+    }
+    
+    Vec3 DefocusDiskSample()
+    {
+        Vec3 diskSample = Vec3.RandomInUnitDisk();
+        return cameraCenter + diskSample.X * defocusDiskU + diskSample.Y * defocusDiskV;
     }
     
     Color GetRayColor(Ray r, int depth, IHittable world)

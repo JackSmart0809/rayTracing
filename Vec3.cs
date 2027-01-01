@@ -47,6 +47,18 @@ public readonly record struct Vec3(double X, double Y, double Z)
         }
     }
 
+    public static Vec3 RandomInUnitDisk()
+    {
+        while (true)
+        {
+            Vec3 p = new(RandomRange(-1, 1), RandomRange(-1, 1), 0);
+            if (p.LengthSquared <= 1)
+            {
+                return p;
+            }
+        }
+    }
+    
     public static Vec3 Reflect(Vec3 v, Vec3 n) => v - 2 * Dot(v, n) * n;
     
     public static Vec3 Refract(Vec3 uv, Vec3 n, double ratio)

@@ -7,18 +7,6 @@ class Program
 {
     static void Main(string[] args)
     {
-        // camera
-        
-        Camera cam = new Camera();
-        
-        // render
-        
-        cam.aspectRatio = 16.0 / 9.0;
-        cam.imageWidth = 800;
-        cam.samplesPerPixel = 100;
-        cam.maxDepth = 50;
-        
-        cam.Render(ThreeSpheres.world());
-        
+        TestWorld.Scene();
     }
 }
