@@ -108,7 +108,7 @@ public class Camera
     
     
     
-    public void Render(IHittable world)
+    public void Render(IHittable world, string outputFileName = "image.ppm") 
     {
         Init();
 
@@ -135,7 +135,7 @@ public class Camera
             Console.Error.Write($"\rScanline's remaining: {left}   ");
         });
         
-        using var output = new StreamWriter("image.ppm");
+        using var output = new StreamWriter(outputFileName);
         output.Write($"P3\n{imageWidth} {imageHeight}\n255\n");
 
         foreach (Color pixel in pixels)

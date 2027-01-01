@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# files created i dont want uploaded due to size
+/orbitFrames/
